@@ -1,5 +1,7 @@
 # tellurion-devkit
 
+> 5 分钟了解本服务：[SERVICE.md](SERVICE.md)
+
 开发侧 AI 资产仓：**skills**（给 session 用的可执行作业指导）与 **plans**（机器可读的任务/测试计划）。
 
 它不是第 13 个运行时服务，也不参与任何 `go build`。唯一消费者是「被派去干活的 agent session」。
