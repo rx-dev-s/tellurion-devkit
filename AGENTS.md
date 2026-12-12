@@ -77,6 +77,7 @@
 | `START-HERE.md` | 一句话入口（触发词 + 三步 + 五条硬规则） | 已落 |
 | `skills/v3-test-orchestrator` | 阶段编排：派工、验收、总报告 | 已落，未实跑 |
 | `skills/v3-test-plan-runner` | 单阶段执行，出三态结论与证据 | 骨架完成，未实跑 |
+| `skills/v3-workflow-e2e-conformance` | **活栈黑盒工作流 E2E**：浏览器 + 带 token HTTP，判「符合/部分/缺失/不可判」，产出相符性矩阵 + ODR | 已落，已实跑（一次 QA 全链路，产出 ODR-079） |
 | `plans/v3/manifest.yaml` | 顺序 / 预算 / 阶段门 / 来源 sha256 / not_planned | 已落 |
 | `probes/` | V3A-03 / V3A-10 / V3A-14（表达层）三条缺口探针 | 已跑，F→P 成立 |
 | `tellurion:docs/test-plans/v3.yaml` | 系统级计划中枢（14 条用例：G0/G1/G3/G4/G5） | 已落（未提交） |

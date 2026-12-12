@@ -100,6 +100,7 @@ verified-by: 2026-12-12 实读 README / AGENTS / START-HERE / go.mod / probes �
 | 一句话启动整轮测试 | `START-HERE.md` |
 | 知道本仓放什么、禁止什么 | `AGENTS.md` |
 | 知道技能怎么派工、怎么验收 | `skills/v3-test-orchestrator/SKILL.md`、`skills/v3-test-plan-runner/SKILL.md` |
+| 验证活栈工作流是否与 V3/V2/V1 设计相符（出 ODR） | `skills/v3-workflow-e2e-conformance/SKILL.md` |
 | 知道阶段顺序、预算与阶段门 | `plans/v3/manifest.yaml` |
 | 知道探针断言了哪些缺口 | `probes/` |
 | 知道系统级用例本体在哪 | `tellurion:docs/test-plans/v3.yaml` |

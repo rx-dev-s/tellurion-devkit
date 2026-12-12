@@ -24,15 +24,22 @@ tellurion-devkit/
 ├── skills/
 │   ├── v3-test-orchestrator/     # 顶层编排：按阶段派工、验收、汇总
 │   │   └── SKILL.md
-│   └── v3-test-plan-runner/      # 单阶段执行技能
-│       ├── SKILL.md              # 判据、循环、禁区、失败分类
-│       └── references/           # 按需展开的细则
-│           ├── plan-schema.md
-│           ├── evidence-spec.md
-│           ├── mutation-playbook.md
-│           ├── report-template.md
-│           ├── anti-patterns.md
-│           └── env-matrix.md
+│   ├── v3-test-plan-runner/      # 单阶段执行技能（代码/计划驱动）
+│   │   ├── SKILL.md              # 判据、循环、禁区、失败分类
+│   │   └── references/           # 按需展开的细则
+│   │       ├── plan-schema.md
+│   │       ├── evidence-spec.md
+│   │       ├── mutation-playbook.md
+│   │       ├── report-template.md
+│   │       ├── anti-patterns.md
+│   │       └── env-matrix.md
+│   └── v3-workflow-e2e-conformance/   # 活栈黑盒工作流 E2E（浏览器+HTTP，出 ODR）
+│       ├── SKILL.md
+│       └── references/
+│           ├── workflow-matrix.md      # P0–P10 ↔ 设计 ↔ 判定模板
+│           ├── playwright-recipes.md   # 登录/回测/纸交易/探索定位器与踩坑
+│           ├── rate-limit-playbook.md  # 限流测量与请求预算
+│           └── evidence-spec.md        # 目录/JSON/截图/脱敏
 └── plans/
     └── v3/
         └── manifest.yaml         # 编排清单（顺序/预算/阶段门/来源与 sha256）
@@ -74,6 +81,17 @@ V3_TARGET_REPO=/path/to/tellurion go test ./probes/ -v  # 指定目标仓
 ```
 
 人会看的是 `report.md` 的十问，不是「测试全绿」。
+
+**活栈工作流 E2E（与上面互补，不是替代）**
+
+```text
+给 session：加载 skills/v3-workflow-e2e-conformance/SKILL.md
+给输入：    活栈 base_url + 真实凭据（运行期给）+ 判据基准（V3 白皮书最高）+ 工作流范围
+要输出：    相符性矩阵（符合/部分/缺失/不可判）+ ODR（tellurion-docs:docs/archive/odr/）+ 按仓 follow-ups
+```
+
+上面两个技能是**代码/计划驱动**的 Go 测试（门禁 pass/fail）；本技能是**活栈黑盒**（用户走不走得通 + 与设计相不相符），
+两者共用同一套设计判据、但回答不同问题。分工详见该 SKILL.md §0。
 
 ## 与设计文档的关系
 
