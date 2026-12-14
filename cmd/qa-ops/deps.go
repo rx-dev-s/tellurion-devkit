@@ -110,9 +110,21 @@ func (p *PgAdmin) EnsureSchema(ctx context.Context) error {
 }
 
 func (p *PgAdmin) AppendAudit(ctx context.Context, rec Record) error {
+	// started 与 finished 复用同一 audit_id（见 verbs.go Perform）：started 先 INSERT
+	// 落库（fail-closed 依据），finished 必须 UPSERT 同一行，否则 audit_id 主键冲突。
+	// `at` 保留开始时间（EXCLUDED.at 与首插相同，DO UPDATE 不覆盖它）。
 	_, err := p.Pool.Exec(ctx,
 		`INSERT INTO ops.audit (audit_id, at, verb, actor, reason, target, status, commit_sha, detail, duration_ms)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+		 ON CONFLICT (audit_id) DO UPDATE SET
+		   verb = EXCLUDED.verb,
+		   actor = EXCLUDED.actor,
+		   reason = EXCLUDED.reason,
+		   target = EXCLUDED.target,
+		   status = EXCLUDED.status,
+		   commit_sha = EXCLUDED.commit_sha,
+		   detail = EXCLUDED.detail,
+		   duration_ms = EXCLUDED.duration_ms`,
 		rec.AuditID, rec.At, string(rec.Verb), rec.Actor, rec.Reason, rec.Target,
 		rec.Status, nullIfEmpty(rec.CommitSHA), nullIfEmpty(rec.Detail), rec.DurationMS)
 	return err
