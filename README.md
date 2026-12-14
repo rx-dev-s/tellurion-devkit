@@ -33,13 +33,17 @@ tellurion-devkit/
 │   │       ├── report-template.md
 │   │       ├── anti-patterns.md
 │   │       └── env-matrix.md
-│   └── v3-workflow-e2e-conformance/   # 活栈黑盒工作流 E2E（浏览器+HTTP，出 ODR）
+│   ├── v3-workflow-e2e-conformance/   # 活栈黑盒工作流 E2E（浏览器+HTTP，出 ODR）
+│   │   ├── SKILL.md
+│   │   └── references/
+│   │       ├── workflow-matrix.md      # P0–P10 ↔ 设计 ↔ 判定模板
+│   │       ├── playwright-recipes.md   # 登录/回测/纸交易/探索定位器与踩坑
+│   │       ├── rate-limit-playbook.md  # 限流测量与请求预算
+│   │       └── evidence-spec.md        # 目录/JSON/截图/脱敏
+│   └── qa-env-map/                     # QA 环境四层归属 + 只读 MCP 接线（ADR-054）
 │       ├── SKILL.md
 │       └── references/
-│           ├── workflow-matrix.md      # P0–P10 ↔ 设计 ↔ 判定模板
-│           ├── playwright-recipes.md   # 登录/回测/纸交易/探索定位器与踩坑
-│           ├── rate-limit-playbook.md  # 限流测量与请求预算
-│           └── evidence-spec.md        # 目录/JSON/截图/脱敏
+│           └── mcp-wiring.md           # Grafana/K8s/ArgoCD/Traefik/GitHub 与 SSH 隧道
 └── plans/
     └── v3/
         └── manifest.yaml         # 编排清单（顺序/预算/阶段门/来源与 sha256）
@@ -106,6 +110,7 @@ V3_TARGET_REPO=/path/to/tellurion go test ./probes/ -v  # 指定目标仓
 | 技能骨架 + 6 份 references | 已落 |
 | `plans/v3/manifest.yaml` | 编排清单（顺序/预算/阶段门/来源 sha256） | 已落 |
 | `probes/` 三条缺口探针（V3A-03 / V3A-10 / V3A-14 表达层） | 已跑：HEAD `f586d9f` 快照上 2 红 1 绿；当前工作树 3 绿（F→P 成立） |
+| `skills/qa-env-map` | 已落：QA 四层归属 / 不变量 / 禁止项 / 只读 MCP 接线（ADR-054）；观测栈未部署，Grafana 面待栈落地 |
 | 判据迁入功能仓 | 已落 `tellurion:test/plans/v3.yaml`（未提交）；manifest 绑定 sha256 |
 | 首轮执行（hermetic 腿，G0/G1/G3/G5 全量） | 未开始 |
 | `temp-db` / `isolated-stack` 腿 | 未开始 |
