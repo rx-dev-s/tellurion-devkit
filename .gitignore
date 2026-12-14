@@ -7,6 +7,10 @@ junit*.xml
 coverage.out
 coverage.html
 
+# 本地 go build 产物（Windows 下默认落到仓根，如 qa-ops.exe）
+*.exe
+/qa-ops
+
 # 本机杂项
 .DS_Store
 Thumbs.db
