@@ -16,6 +16,7 @@
 
 - 新增 / 修改技能与 references；
 - 新增 / 修改计划文件（`plans/<line>/<name>.yaml`）；
+- 维护 `cmd/qa-ops`（QA 写面白名单网关：8 动词、策略校验、审计 fail-closed、失败回退）；
 - 记录「技能被试用后的反馈」，但只写进技能自身或计划注释，不建 run 产物目录（见 §4）。
 
 **禁止**
@@ -79,6 +80,7 @@
 | `skills/v3-test-plan-runner` | 单阶段执行，出三态结论与证据 | 骨架完成，未实跑 |
 | `skills/v3-workflow-e2e-conformance` | **活栈黑盒工作流 E2E**：浏览器 + 带 token HTTP，判「符合/部分/缺失/不可判」，产出相符性矩阵 + ODR | 已落，已实跑（一次 QA 全链路，产出 ODR-079） |
 | `skills/qa-env-map` | **QA 环境读图 + 只读 MCP 接线**：四层归属、不变量、禁止项、四个只读 MCP 与 SSH 隧道 | 已落（ADR-054；观测栈未部署，Grafana 面待栈落地） |
+| `cmd/qa-ops` | **QA 写面白名单网关**：8 动词、命名空间/TTL/副本/镜像策略、审计 fail-closed（`ops.audit`）、失败回退、绑回环 | 已落，单测 + 3 条破坏验证通过；**未连真集群实跑**（部署与凭证在 QA 宿主，属 P2 后续） |
 | `plans/v3/manifest.yaml` | 顺序 / 预算 / 阶段门 / 来源 sha256 / not_planned | 已落 |
 | `probes/` | V3A-03 / V3A-10 / V3A-14（表达层）三条缺口探针 | 已跑，F→P 成立 |
 | `tellurion:docs/test-plans/v3.yaml` | 系统级计划中枢（14 条用例：G0/G1/G3/G4/G5） | 已落（未提交） |

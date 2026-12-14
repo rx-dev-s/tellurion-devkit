@@ -43,7 +43,10 @@ tellurion-devkit/
 │   └── qa-env-map/                     # QA 环境四层归属 + 只读 MCP 接线（ADR-054）
 │       ├── SKILL.md
 │       └── references/
-│           └── mcp-wiring.md           # Grafana/K8s/ArgoCD/Traefik/GitHub 与 SSH 隧道
+│           ├── mcp-wiring.md           # Grafana/K8s/ArgoCD/Traefik/GitHub 与 SSH 隧道
+│           └── qa-ops-gateway.md       # 写面网关：8 动词 / 请求形状 / 环境变量 / 拒绝码
+├── cmd/
+│   └── qa-ops/                         # QA 写面白名单网关（策略 + 审计 fail-closed + 回退）
 └── plans/
     └── v3/
         └── manifest.yaml         # 编排清单（顺序/预算/阶段门/来源与 sha256）
@@ -111,6 +114,7 @@ V3_TARGET_REPO=/path/to/tellurion go test ./probes/ -v  # 指定目标仓
 | `plans/v3/manifest.yaml` | 编排清单（顺序/预算/阶段门/来源 sha256） | 已落 |
 | `probes/` 三条缺口探针（V3A-03 / V3A-10 / V3A-14 表达层） | 已跑：HEAD `f586d9f` 快照上 2 红 1 绿；当前工作树 3 绿（F→P 成立） |
 | `skills/qa-env-map` | 已落：QA 四层归属 / 不变量 / 禁止项 / 只读 MCP 接线（ADR-054）；观测栈未部署，Grafana 面待栈落地 |
+| `cmd/qa-ops` | 已落：8 动词白名单写网关 + 策略校验 + 审计 fail-closed + 失败回退；单测 15 条 + 3 条破坏验证通过，**未连真集群实跑** |
 | 判据迁入功能仓 | 已落 `tellurion:test/plans/v3.yaml`（未提交）；manifest 绑定 sha256 |
 | 首轮执行（hermetic 腿，G0/G1/G3/G5 全量） | 未开始 |
 | `temp-db` / `isolated-stack` 腿 | 未开始 |

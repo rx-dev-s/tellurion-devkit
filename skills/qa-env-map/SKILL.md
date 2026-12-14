@@ -95,7 +95,8 @@ silence_alert  create_env  destroy_env  infra_plan
 - 网关只做：策略校验 → 执行 → 等条件 → smoke 验证 → 失败回退 → 写审计；不代理读请求。
 - 审计账本 = QA PG `ops.audit` + Loki 结构化日志 + git commit SHA；**审计写失败即拒绝执行**（fail-closed）。
 - 网关绑 `127.0.0.1`，会话经 SSH 隧道访问；写入凭证只在网关进程内，会话只拿网关 token。
-- 网关尚未落地时，写操作的正确姿势是：**人开 PR**。会话不得自行找替代写路径。
+- 实现与请求/拒绝码：`cmd/qa-ops`，逐项说明见 [`references/qa-ops-gateway.md`](references/qa-ops-gateway.md)。
+- 网关尚未在 QA 宿主部署，**此刻写操作的正确姿势仍是：人开 PR**。会话不得自行找替代写路径。
 
 ## §6 访问约定
 
@@ -112,7 +113,7 @@ silence_alert  create_env  destroy_env  infra_plan
 |---|---|
 | 观测层（Prometheus / Grafana / Loki / Tempo / Alertmanager） | **零部署**，P1 施工中 |
 | OTel 追踪 | ADR-017 记录未实施；P3 按 12 仓埋点推进 |
-| `qa-ops` 网关 | 未落地；P2 施工 |
+| `qa-ops` 网关 | 代码已落 `cmd/qa-ops`（单测 + 破坏验证通过），**未部署、未连真集群实跑**；P2 后续施工 |
 | 临时环境（`create_env` / `destroy_env`） | 未落地；P4 细化（每环境一 database） |
 
 ## §8 引用
