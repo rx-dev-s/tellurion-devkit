@@ -80,8 +80,12 @@ tellurion-devkit ──(只读加载)──> 测试 harness 与本技能
 | 路由 / 中间件 / 证书 | Traefik MCP（只读） | 「这个域名为什么 404」 |
 | 两个 infra 仓与 PR | GitHub MCP / `gh` | 「谁改的、什么时候 merge」 |
 
-> 观测栈当前**尚未部署**（两个 infra 仓都没有 Prometheus / Grafana / Loki / Tempo）。
-> Grafana MCP 的接线先写在这里，栈落地后即可用；此刻只有 K8s / ArgoCD / GitHub 三面可用。
+> 观测栈的**清单已入库**（`homelab-terraform` 的 `observability` namespace 已 apply 成功；
+> `k8s-gitops` 的 `platform/` 五份 chart + dashboard + ServiceMonitor 已合并），但
+> `qa-platform` 这个 Application 还**没有在宿主 bootstrap**（需在 192.168.0.102 上
+> `kubectl apply -f argocd/repos.yaml -f argocd/qa-platform.yaml`），所以 Prometheus /
+> Grafana / Loki / Tempo **此刻还没跑起来**。Grafana MCP 的接线先写在这里，栈落地后即可用；
+> 在那之前只有 K8s / ArgoCD / GitHub 三面可用。
 
 ## §5 写面：一个白名单网关
 
@@ -111,10 +115,10 @@ silence_alert  create_env  destroy_env  infra_plan
 
 | 缺口 | 状态 |
 |---|---|
-| 观测层（Prometheus / Grafana / Loki / Tempo / Alertmanager） | **零部署**，P1 施工中 |
-| OTel 追踪 | ADR-017 记录未实施；P3 按 12 仓埋点推进 |
-| `qa-ops` 网关 | 代码已落 `cmd/qa-ops`（单测 + 破坏验证通过），**未部署、未连真集群实跑**；P2 后续施工 |
-| 临时环境（`create_env` / `destroy_env`） | 未落地；P4 细化（每环境一 database） |
+| 观测层（Prometheus / Grafana / Loki / Tempo / Alertmanager） | 清单与 dashboard 已合并，**未 bootstrap**（宿主一步 `kubectl apply` 后起）；Alertmanager 只有 null receiver（飞书中继形态未裁决） |
+| OTel 追踪 | kit `v0.9.0` 已发版；8 个 Go 服务仓（core / agent / data / risk / strategy / broker / orchestration / analytics）已接 server span + 出站注入（data 出站是外部 vendor，不注入）；core 回测与下单链路有业务 span。UI 侧未接 |
+| `qa-ops` 网关 | 代码已落 `cmd/qa-ops`（**18 条单测 + 4 条破坏验证**通过），**未部署、未连真集群实跑**；部署施工单见 [`references/qa-ops-gateway.md`](references/qa-ops-gateway.md) §8 |
+| 临时环境（`create_env` / `destroy_env`） | 代码已落（同一网关，每环境一 database + TTL reaper），**未连真集群实跑** |
 
 ## §8 引用
 
