@@ -242,6 +242,85 @@ func TestGitopsPatchCommitsAndOpensPR(t *testing.T) {
 	}
 }
 
+func TestRestartPodsDeletesPodsAndWaitsForRollout(t *testing.T) {
+	// P2 验收的「重启」口径：删 Pod（不改 Pod 模板注解，避免 selfHeal 回滚 +
+	// 二次滚动），然后必须等 rollout status —— 只删不等的「成功」是假的：
+	// 调用方会以为服务已经回来了。
+	gw, runner, _, _, _ := newTestGateway(t)
+	res, err := gw.Perform(context.Background(), Request{
+		Verb: VerbRestartPods, Reason: "重启验证", Namespace: "qa", Service: "analysis-service",
+	}, "tester")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if res.Status != "ok" || !strings.Contains(res.Detail, "删 Pod 重启") {
+		t.Fatalf("unexpected result: %+v", res)
+	}
+	for _, want := range []string{
+		"kubectl -n qa delete pod -l app=analysis-service --wait=false",
+		"kubectl -n qa rollout status deployment/analysis-service --timeout=120s",
+	} {
+		if !runner.contains(want) {
+			t.Fatalf("缺少命令 %q，实际：%v", want, runner.calls)
+		}
+	}
+}
+
+func TestRestartPodsFailsWhenRolloutTimesOut(t *testing.T) {
+	gw, runner, _, _, audit := newTestGateway(t)
+	runner.respond = func(name string, args []string) (string, error) {
+		for _, a := range args {
+			if name == "kubectl" && a == "rollout" {
+				return "", errors.New("timed out waiting for the condition")
+			}
+		}
+		return "", nil
+	}
+	res, err := gw.Perform(context.Background(), Request{
+		Verb: VerbRestartPods, Reason: "重启验证", Service: "analysis-service",
+	}, "tester")
+	if err == nil || errorCode(err) != "execution_failed" {
+		t.Fatalf("rollout 超时必须报 execution_failed，got %v", err)
+	}
+	if res.Status != "failed" || !strings.Contains(res.Detail, "未在期限内就绪") {
+		t.Fatalf("失败详情必须点名等待超时：%+v", res)
+	}
+	if len(audit.Records) != 2 || audit.Records[1].Status != "failed" {
+		t.Fatalf("失败也必须落审计（started→failed），got %+v", audit.Records)
+	}
+	if strings.Contains(res.Detail, "已回退") {
+		t.Fatal("重启没有可回退的期望状态改动，不得谎报回退")
+	}
+}
+
+func TestGitopsRevertRevertsOnBranchAndOpensPR(t *testing.T) {
+	// 回滚走 `git revert` 而不是 reset --hard：历史保留、PR 可审、合入后
+	// selfHeal 把集群拉回期望状态。这里钉住命令形状与回报字段。
+	gw, runner, _, _, audit := newTestGateway(t)
+	res, err := gw.Perform(context.Background(), Request{
+		Verb: VerbGitopsRevert, Reason: "回滚坏镜像", Commit: "DEADBEEFCAFE1234",
+	}, "tester")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if res.CommitSHA != "deadbeefcafe1234" || !strings.Contains(res.PRURL, "pull/7") {
+		t.Fatalf("必须回报 commit 与 PR：%+v", res)
+	}
+	for _, want := range []string{
+		"git checkout -B qa-ops/revert-deadbeef main",
+		"git revert --no-commit deadbeefcafe1234",
+		"git push",
+		"gh pr create",
+	} {
+		if !runner.contains(want) {
+			t.Fatalf("缺少命令 %q，实际：%v", want, runner.calls)
+		}
+	}
+	if audit.Records[1].CommitSHA != "deadbeefcafe1234" {
+		t.Fatalf("审计必须带 revert 后的 commit SHA：%+v", audit.Records[1])
+	}
+}
+
 func TestGitopsPatchRefusesDirtyWorktree(t *testing.T) {
 	gw, runner, _, _, _ := newTestGateway(t)
 	runner.respond = func(name string, args []string) (string, error) {
