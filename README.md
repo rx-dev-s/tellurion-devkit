@@ -40,11 +40,15 @@ tellurion-devkit/
 │   │       ├── playwright-recipes.md   # 登录/回测/纸交易/探索定位器与踩坑
 │   │       ├── rate-limit-playbook.md  # 限流测量与请求预算
 │   │       └── evidence-spec.md        # 目录/JSON/截图/脱敏
-│   └── qa-env-map/                     # QA 环境四层归属 + 只读 MCP 接线（ADR-054）
+│   ├── qa-env-map/                     # QA 环境四层归属 + 只读 MCP 接线（ADR-054）
+│   │   ├── SKILL.md
+│   │   └── references/
+│   │       ├── mcp-wiring.md           # Grafana/K8s/ArgoCD/Traefik/GitHub 与 SSH 隧道
+│   │       └── qa-ops-gateway.md       # 写面网关：8 动词 / 请求形状 / 环境变量 / 拒绝码
+│   └── docs-governance/                # 长效文档治理：权威分层 / ADR 生命周期 / 上下文治理
 │       ├── SKILL.md
 │       └── references/
-│           ├── mcp-wiring.md           # Grafana/K8s/ArgoCD/Traefik/GitHub 与 SSH 隧道
-│           └── qa-ops-gateway.md       # 写面网关：8 动词 / 请求形状 / 环境变量 / 拒绝码
+│           └── governance-playbook.md  # 决策树 / 处置矩阵 / 迁移模板 / 研究依据
 ├── cmd/
 │   └── qa-ops/                         # QA 写面白名单网关（策略 + 审计 fail-closed + 回退）
 └── plans/
