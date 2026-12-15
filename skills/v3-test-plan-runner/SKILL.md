@@ -31,7 +31,7 @@ non_goals: >
 
 必填：
 
-1. `plan`：计划路径（默认 `<repo>/test/plans/v3.yaml`，与代码同仓）；
+1. `plan`：计划路径（默认 `<repo>/docs/test-plans/v3.yaml`，与代码同仓）；
 2. `phase`：`G0`…`G11` 中的一个；
 3. `allow_code_change`：`false`（默认）/ `true`。本轮默认 **false = 只读诊断**；
 4. `budget`：最大用例数或最大 wall-clock；

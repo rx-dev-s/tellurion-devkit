@@ -32,7 +32,7 @@
   "worktree_dirty": false,
   "go_version": "go1.26.11",
   "os": "windows/amd64",
-  "plan_path": "<repo>/test/plans/v3.yaml",
+  "plan_path": "<repo>/docs/test-plans/v3.yaml",
   "plan_sha256": "…",
   "phase": "G3",
   "env_kind": "temp-db",
