@@ -33,6 +33,8 @@ description: "清理真实仓库里的 Go 代码：先跑 gofmt/vet/staticcheck/
 7. **热路径默认不改**：基准测试覆盖的循环与分配点，要改先 `benchstat` 前后对比并单独提交。
 8. **每一步可回滚**：小 commit；不 amend 已推送历史；不 force push。
 
+阶段 0（开工前）的基线取数见 `references/baseline-and-equivalence.md` §A：工具版本按该仓 CI pin、`-p 1` 仓清单、基线红整仓跳过与 DB 仓 SKIP 口径、产物目录。
+
 ## 阶段 1 — 盘点（只读）
 
 目标：拿到事实基线，不评价、不改代码。
@@ -77,6 +79,8 @@ go test ./... -coverprofile="$OUT/cover.out" \
 | 测试 | 测试红，或目标包覆盖率低于仓内阈值 | 先补测试 |
 
 产出：基线记录（命令、工具版本、原始输出、退出码），候选清单至少 1 条。基线产物不进仓库。
+
+命令集合与记录格式以 `references/baseline-and-equivalence.md` §A 为准；该文件 §B 界定哪些变换可静态证明等价，§E / §F 是 diff 自审与跳过登记。
 
 退出条件：每条命令都有明确结果（绿 / 红 / 不可用），不可用要注明原因。
 
