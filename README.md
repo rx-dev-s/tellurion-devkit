@@ -45,10 +45,16 @@ tellurion-devkit/
 │   │   └── references/
 │   │       ├── mcp-wiring.md           # Grafana/K8s/ArgoCD/Traefik/GitHub 与 SSH 隧道
 │   │       └── qa-ops-gateway.md       # 写面网关：8 动词 / 请求形状 / 环境变量 / 拒绝码
-│   └── docs-governance/                # 长效文档治理：权威分层 / ADR 生命周期 / 上下文治理
+│   ├── docs-governance/                # 长效文档治理：权威分层 / ADR 生命周期 / 上下文治理
+│   │   ├── SKILL.md
+│   │   └── references/
+│   │       └── governance-playbook.md  # 决策树 / 处置矩阵 / 迁移模板 / 研究依据
+│   └── clean-code-go/                  # Go 代码清理：先建工具与测试基线，再按风险×收益排序
 │       ├── SKILL.md
 │       └── references/
-│           └── governance-playbook.md  # 决策树 / 处置矩阵 / 迁移模板 / 研究依据
+│           ├── go-smells.md            # 可判定的坏味道清单（判据 / before-after）
+│           ├── refactor-playbook.md    # 小步手法与「行为不变」的证明方式
+│           └── checklist.md            # 开工前 / 每次提交 / 收尾验收清单
 ├── cmd/
 │   └── qa-ops/                         # QA 写面白名单网关（策略 + 审计 fail-closed + 回退）
 └── plans/
@@ -118,6 +124,7 @@ V3_TARGET_REPO=/path/to/tellurion go test ./probes/ -v  # 指定目标仓
 | `plans/v3/manifest.yaml` | 编排清单（顺序/预算/阶段门/来源 sha256） | 已落 |
 | `probes/` 三条缺口探针（V3A-03 / V3A-10 / V3A-14 表达层） | 已跑：HEAD `f586d9f` 快照上 2 红 1 绿；当前工作树 3 绿（F→P 成立） |
 | `skills/qa-env-map` | 已落：QA 四层归属 / 不变量 / 禁止项 / 只读 MCP 接线（ADR-054）；观测栈未部署，Grafana 面待栈落地 |
+| `skills/clean-code-go` | 已落：原样引入（`SKILL.md` + 3 份 references），未在本仓实跑 |
 | `cmd/qa-ops` | 已落：8 动词白名单写网关 + 策略校验 + 审计 fail-closed + 失败回退；单测 18 条 + 4 条破坏验证通过，**未连真集群实跑** |
 | 判据迁入功能仓 | 已落并提交 `tellurion:docs/test-plans/v3.yaml`（56 条用例 / G0–G11）；manifest 绑定 sha256 |
 | 首轮执行（hermetic 腿，G0/G1/G3/G5 全量） | 未开始 |

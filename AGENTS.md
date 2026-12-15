@@ -81,6 +81,7 @@
 | `skills/v3-workflow-e2e-conformance` | **活栈黑盒工作流 E2E**：浏览器 + 带 token HTTP，判「符合/部分/缺失/不可判」，产出相符性矩阵 + ODR | 已落，已实跑（一次 QA 全链路，产出 ODR-079） |
 | `skills/qa-env-map` | **QA 环境读图 + 只读 MCP 接线**：四层归属、不变量、禁止项、四个只读 MCP 与 SSH 隧道 | 已落（ADR-054；观测栈未部署，Grafana 面待栈落地） |
 | `skills/docs-governance` | **长效文档治理**：权威分层、归档 / ADR 生命周期、处置表与 coding agent 上下文治理（含 `references/governance-playbook.md`） | 已落 |
+| `skills/clean-code-go` | **Go 代码清理**：gofmt/vet/staticcheck/deadcode/gocyclo/ineffassign + 测试基线，按风险×收益排序，一次只改一个坏味道、保持行为不变，收尾出可回滚报告 | 已落（原样引入，未在本仓实跑） |
 | `cmd/qa-ops` | **QA 写面白名单网关**：8 动词、命名空间/TTL/副本/镜像策略、审计 fail-closed（`ops.audit`）、失败回退、绑回环 | 已落，单测 18 条 + 4 条破坏验证通过（restart_pods 命令形状、rollout 超时、gitops_revert 分支/revert/PR、审计 fail-closed）；**未连真集群实跑**（部署与凭证在 QA 宿主，属 P2 后续） |
 | `plans/v3/manifest.yaml` | 顺序 / 预算 / 阶段门 / 来源 sha256 / not_planned | 已落 |
 | `probes/` | V3A-03 / V3A-10 / V3A-14（表达层）三条缺口探针 | 已跑，F→P 成立 |
