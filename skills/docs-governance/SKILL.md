@@ -1,6 +1,15 @@
 ---
 name: docs-governance
-description: 治理长效文档、历史归档、ADR 生命周期和 agent 上下文。用于文档盘点、清理、迁移、documentation audit 或减少 coding agent context；不用于单次文字润色或代码调试。
+version: 0.1.0
+last_verified: 2026-12-16
+when_to_use: >
+  当要求「盘点 / 清理 / 迁移 / 归档长效文档」「治理 ADR 生命周期或归档索引」
+  「做 documentation audit」「减少 coding agent 默认上下文或收敛检索范围」时。典型口令：
+  「帮我盘点一下文档」「把这些过时文档归档」「审计文档与代码是否一致」。
+non_goals: >
+  不做单次文字润色、代码调试或实现开发；不覆盖仓库自身的状态、保留和 ADR 纪律；
+  不自行提交、推送或改变 Git 配置；不在未授权时移动、删除或改写被审计文档；
+  不编造未测量的 token / 成功率收益。
 ---
 
 # Docs Governance
