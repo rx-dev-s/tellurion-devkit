@@ -63,7 +63,7 @@
 
 **顶层（一条口令跑完）**：用户说「按照这个计划执行测试」→ 读 `START-HERE.md` →
 `skills/v3-test-orchestrator/SKILL.md` → 按 `plans/v3/manifest.yaml` 的 `run.order`
-逐阶段读 `<repo>/test/plans/v3.yaml` 并派 `general-purpose` subagent
+逐阶段读 `<repo>/docs/test-plans/v3.yaml` 并派 `general-purpose` subagent
 （prompt = `skills/v3-test-orchestrator/references/dispatch-contract.md` + 该阶段用例摘录）。
 
 **单阶段**：读 `skills/v3-test-plan-runner/SKILL.md`（一屏可读，含拒绝条件），
@@ -84,4 +84,4 @@
 | `cmd/qa-ops` | **QA 写面白名单网关**：8 动词、命名空间/TTL/副本/镜像策略、审计 fail-closed（`ops.audit`）、失败回退、绑回环 | 已落，单测 18 条 + 4 条破坏验证通过（restart_pods 命令形状、rollout 超时、gitops_revert 分支/revert/PR、审计 fail-closed）；**未连真集群实跑**（部署与凭证在 QA 宿主，属 P2 后续） |
 | `plans/v3/manifest.yaml` | 顺序 / 预算 / 阶段门 / 来源 sha256 / not_planned | 已落 |
 | `probes/` | V3A-03 / V3A-10 / V3A-14（表达层）三条缺口探针 | 已跑，F→P 成立 |
-| `tellurion:docs/test-plans/v3.yaml` | 系统级计划中枢（14 条用例：G0/G1/G3/G4/G5） | 已落（未提交） |
+| `tellurion:docs/test-plans/v3.yaml` | 系统级计划中枢（56 条用例，覆盖 G0–G11 全 12 阶段） | 已落并提交；身份由 `plans/v3/manifest.yaml` 的 `sources[].sha256` 绑定 |

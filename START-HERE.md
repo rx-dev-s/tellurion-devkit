@@ -37,7 +37,7 @@ Agent(subagent_type=general-purpose, prompt)
 | [skills/v3-test-orchestrator/SKILL.md](skills/v3-test-orchestrator/SKILL.md) | 编排算法（你读这个就够了） |
 | [skills/v3-test-orchestrator/references/dispatch-contract.md](skills/v3-test-orchestrator/references/dispatch-contract.md) | 派工契约：角色、权限、证据、交付字段 |
 | [plans/v3/manifest.yaml](plans/v3/manifest.yaml) | 顺序 / 预算 / 阶段门 / 来源与 sha256 / not_planned |
-| `tellurion:test/plans/v3.yaml` | 用例本体（与代码同仓） |
+| `tellurion:docs/test-plans/v3.yaml` | 用例本体（与代码同仓） |
 | [skills/v3-test-plan-runner/SKILL.md](skills/v3-test-plan-runner/SKILL.md) | 单阶段执行细则（执行者读它） |
 | [skills/v3-workflow-e2e-conformance/SKILL.md](skills/v3-workflow-e2e-conformance/SKILL.md) | **活栈黑盒工作流 E2E**（浏览器+HTTP，判「符合/缺失/不可判」，出 ODR）——与上面的代码级测试互补 |
 | [probes/](probes/) | 跨仓缺口探针（`go test ./probes/ -v`） |
