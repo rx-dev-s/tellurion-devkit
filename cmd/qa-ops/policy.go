@@ -77,6 +77,14 @@ type Policy struct {
 }
 
 func (p Policy) Check(r *Request) error {
+	if err := p.checkCommon(r); err != nil {
+		return err
+	}
+	return checkVerbFields(r)
+}
+
+// checkCommon 校验与动词无关的请求字段；Namespace 缺省在这里归一为 "qa"。
+func (p Policy) checkCommon(r *Request) error {
 	if strings.TrimSpace(r.Reason) == "" {
 		return actionErr("invalid_request", "reason 必填：审计要能回答「为什么做」")
 	}
@@ -114,6 +122,11 @@ func (p Policy) Check(r *Request) error {
 	if r.Service != "" && !servicePattern.MatchString(r.Service) {
 		return actionErr("invalid_request", "service 形状非法：%q", r.Service)
 	}
+	return nil
+}
+
+// checkVerbFields 校验各动词自己的必填字段，顺序与原先的内联 switch 一致。
+func checkVerbFields(r *Request) error {
 	switch r.Verb {
 	case VerbGitopsPatch:
 		if r.Service == "" {
