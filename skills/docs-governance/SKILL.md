@@ -1,5 +1,6 @@
 ---
 name: docs-governance
+description: 治理长效文档、历史归档、ADR 生命周期和 agent 上下文。用于文档盘点、清理、迁移、documentation audit 或减少 coding agent context；不用于单次文字润色或代码调试。
 version: 0.1.0
 last_verified: 2026-12-16
 when_to_use: >
