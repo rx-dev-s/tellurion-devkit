@@ -330,8 +330,12 @@ func TestGitopsPatchRefusesDirtyWorktree(t *testing.T) {
 		return "", nil
 	}
 	svcDir := filepath.Join(gw.Cfg.GitopsDir, "apps", "analysis-service")
-	_ = os.MkdirAll(svcDir, 0o755)
-	_ = os.WriteFile(filepath.Join(svcDir, "workload.yaml"), []byte("image: a:1\n"), 0o644)
+	if err := os.MkdirAll(svcDir, 0o755); err != nil {
+		t.Fatalf("准备 workload 目录失败：%v", err)
+	}
+	if err := os.WriteFile(filepath.Join(svcDir, "workload.yaml"), []byte("image: a:1\n"), 0o644); err != nil {
+		t.Fatalf("准备 workload.yaml 失败：%v", err)
+	}
 	_, err := gw.Perform(context.Background(), Request{
 		Verb: VerbGitopsPatch, Reason: "升级镜像验证", Service: "analysis-service",
 		Image: "127.0.0.1:5000/qa/x:new1",
