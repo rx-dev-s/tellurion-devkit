@@ -504,7 +504,8 @@ func summarizePlan(raw string) (string, error) {
 	}
 	sum := planSummary{}
 	for _, rc := range doc.ResourceChanges {
-		switch strings.Join(rc.Change.Actions, ",") {
+		actions := strings.Join(rc.Change.Actions, ",")
+		switch actions {
 		case "create":
 			sum.Create++
 		case "update":
@@ -517,9 +518,7 @@ func summarizePlan(raw string) (string, error) {
 			sum.Noop++
 			continue
 		}
-		if strings.Join(rc.Change.Actions, ",") != "no-op" {
-			sum.Address = append(sum.Address, rc.Address)
-		}
+		sum.Address = append(sum.Address, rc.Address)
 	}
 	sort.Strings(sum.Address)
 	// 只返回增删改计数与资源地址：计划里的值（可能含 secret）一律不出网关。
