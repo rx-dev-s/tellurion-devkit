@@ -1,5 +1,6 @@
 ---
 name: qa-env-map
+description: QA 环境的真相源地图与只读观测接线：判断 QA 改动归哪一层（Terraform / k8s-gitops / ArgoCD / K8s）、怎么把 Grafana / K8s / ArgoCD 只读观测面接进会话。用于「QA 环境怎么部署的」「这个改动该改哪里」「把 QA 观测接进来看看」；不执行写操作，写只经 qa-ops 网关。
 version: 0.1.0
 last_verified: 2026-12-14
 when_to_use: >
