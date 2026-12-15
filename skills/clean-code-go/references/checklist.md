@@ -27,6 +27,7 @@
 - [ ] `git diff` 已逐行复核：无调试输出、无注释掉的代码、无无关格式化。
 - [ ] commit 信息含 S 编号与验证命令。
 - [ ] 补测试与重构分开提交，且测试在前。
+- [ ] 已按 `references/baseline-and-equivalence.md` §E 做 diff 自审（范围 / 残留 / 依赖 / 公开面）。
 
 ## C. 收尾验收
 
@@ -42,6 +43,7 @@
 - [ ] 报告包含：基线、已处理、未处理及原因、指标变化、回滚方式。
 - [ ] 每条发现都有 `文件:行`、S 编号、可观察后果、风险、改法、验证命令。
 - [ ] 未处理项写清了 P3 原因（公开 API / 热路径 / 并发 / 生成代码 / 无测试）。
+- [ ] 已产出跳过登记表：`文件:行 | S 编号 | 为什么无法证明 | 建议归属`（口径见 `references/baseline-and-equivalence.md` §F）。
 
 ## D. 报告自检（反空话）
 
@@ -70,6 +72,6 @@
 | `ineffassign` | `go run github.com/gordonklaus/ineffassign@v0.2.0 ./...`；离线则人工查自赋值 |
 | `deadcode` | 只对 `main` 包可信；库包用 `staticcheck` 的未使用符号检查 + 人工 |
 | `dupl` | 不可用时用 `grep` 找同构块，或人工按 S3 判据 |
-| `errcheck` | `go run github.com/kisielk/errcheck@latest ./...`；不可用则 `grep '_ ='` + 人工 |
+| `errcheck` | `go run github.com/kisielk/errcheck@<CI pin> ./...`（版本取该仓 CI 里 pin 的 errcheck；仓内没有 errcheck pin 就不用该工具，不退回浮动版本）；不可用则 `grep '_ ='` + 人工 |
 
 降级必须在报告「基线」一节注明：工具、版本、是否可用、替代判据。
