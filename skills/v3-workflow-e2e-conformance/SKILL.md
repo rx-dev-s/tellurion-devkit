@@ -64,9 +64,15 @@ non_goals: >
 [ ] 测出限流阈值（见 §5），并记录「第几个请求起 429」
 [ ] 证据目录可写；截图/JSON 能落盘
 [ ] 设计判据可读（V3/V2/PRODUCT/VISION + user-flows 至少其一，且知道谁是最高效力）
+[ ] 机器闸门 `cmd/e2e-runner` 退出码 0（不是提示词自述）：
+    E2E_REQUIRE_STACK=1 E2E_EXPECT_COMMIT=<base_sha> E2E_BASE_URL=<base_url> \
+      E2E_SERVICE_TOKEN=<token> go run ./cmd/e2e-runner --test-cmd '<E2E 命令>'
+    缺栈 / 缺 token / 零用例 / 全 skip / E2E_FORCE_SKIP 撞 REQUIRE_STACK /
+    commit 或镜像 digest 与 base_sha 不一致 → 非零退出（FAIL=1，INCONCLUSIVE=2），不得写成「符合」。
 ```
 
 把结果写进 `<evidence_dir>/recon.json`（字段见 `references/evidence-spec.md`）。
+机器闸门的契约与破坏验证自测见 `cmd/e2e-runner/`（`go test ./cmd/e2e-runner/`）。
 
 ## §4 双通道方法（核心，决定请求预算）
 
@@ -147,6 +153,7 @@ P10 系统管理：用户 / 审计 / 插件
 - 把限流 429 当成产品 bug，或反过来把「全站降级」当正常；
 - 伪造登录态 / 复用别人的 token / 跳过真实登录；
 - 把「不可判」写成「通过」；跳过项不写原因；
+- 拿 `E2E_FORCE_SKIP=1` 或 0 用例退出 0 当通过；不核服务端 commit / 镜像 digest 就宣称测的是 `base_sha`；
 - 一个 finding 塞多个仓（应拆）；只给结论不贴响应体/截图；
 - 把环境项（token 未配 503、服务未部署 404）记成产品缺陷；
 - 在部署库上做写操作 / 改被测仓代码来「让它通过」。

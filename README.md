@@ -57,6 +57,7 @@ tellurion-devkit/
 │           ├── refactor-playbook.md          # 小步手法与「行为不变」的证明方式
 │           └── checklist.md                  # 开工前 / 每次提交 / 收尾验收清单
 ├── cmd/
+│   ├── e2e-runner/                     # 活栈 E2E 诚实性闸门（三态退出码 + 自测/破坏验证）
 │   └── qa-ops/                         # QA 写面白名单网关（策略 + 审计 fail-closed + 回退）
 └── plans/
     └── v3/
@@ -111,6 +112,19 @@ V3_TARGET_REPO=/path/to/tellurion go test ./probes/ -v  # 指定目标仓
 上面两个技能是**代码/计划驱动**的 Go 测试（门禁 pass/fail）；本技能是**活栈黑盒**（用户走不走得通 + 与设计相不相符），
 两者共用同一套设计判据、但回答不同问题。分工详见该 SKILL.md §0。
 
+**活栈 E2E 诚实性闸门（`cmd/e2e-runner`）**
+
+```bash
+E2E_REQUIRE_STACK=1 E2E_EXPECT_COMMIT=<base_sha> E2E_BASE_URL=http://127.0.0.1:8085 \
+  E2E_SERVICE_TOKEN=<token> E2E_EXPECT_IMAGE_DIGEST=<sha256:...> \
+  go run ./cmd/e2e-runner --workdir <worktree> --test-cmd 'go test ./e2e/... -count=1 -json'
+go test ./cmd/e2e-runner/ -count=1   # 自测 + 破坏验证（缺栈/缺 token/零用例/force-skip/commit 不一致）
+```
+
+退出码 `0=PASS`、`1=FAIL`、`2=INCONCLUSIVE`：要求栈时缺栈 / 缺 token 非零；零用例或全 skip
+一律 FAIL；`E2E_FORCE_SKIP` 不得把 required stack 变成 pass；服务端 build commit / 镜像
+digest / revision 与 `base_sha` 不一致即非零。
+
 ## 与设计文档的关系
 
 - 计划来源：[`tellurion-docs:docs/design/v3-0-test-plan.md`](../tellurion-docs/docs/design/v3-0-test-plan.md)
@@ -127,6 +141,7 @@ V3_TARGET_REPO=/path/to/tellurion go test ./probes/ -v  # 指定目标仓
 | `skills/qa-env-map` | 已落：QA 四层归属 / 不变量 / 禁止项 / 只读 MCP 接线（ADR-054）；观测栈未部署，Grafana 面待栈落地 |
 | `skills/clean-code-go` | 已落：v2 包（`SKILL.md` + 4 份 references），未在本仓实跑 |
 | `cmd/qa-ops` | 已落：8 动词白名单写网关 + 策略校验 + 审计 fail-closed + 失败回退；单测 18 条 + 4 条破坏验证通过，**未连真集群实跑** |
+| `cmd/e2e-runner` | 已落：活栈 E2E 诚实性闸门 + 21 条自测/破坏验证（缺栈 / 缺 token / 零用例 / 全 skip / force-skip / commit·digest 不一致均非零）；**未连真栈实跑** |
 | 判据迁入功能仓 | 已落并提交 `tellurion:docs/test-plans/v3.yaml`（56 条用例 / G0–G11）；manifest 绑定 sha256 |
 | 首轮执行（hermetic 腿，G0/G1/G3/G5 全量） | 未开始 |
 | `temp-db` / `isolated-stack` 腿 | 未开始 |

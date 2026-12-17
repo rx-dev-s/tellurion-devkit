@@ -48,6 +48,8 @@ non_goals: >
 [ ] hermetic：无网可跑（G0/G1/G3/G5/G6/G9-01）
 [ ] temp-db：DSN 指向临时库；能建表、能删库；不调迁移入口
 [ ] isolated-stack：compose 工程名独立、端口不冲突、健康检查通过
+[ ] isolated-stack 的 E2E 腿：`cmd/e2e-runner` 退出码 0（缺栈/缺 token/零用例/全 skip/
+    FORCE_SKIP 撞 REQUIRE_STACK/commit 或镜像 digest 不一致均非零，见 cmd/e2e-runner）
 [ ] 计划自审：每条用例 12 字段齐、oracle 可机械判定、negative_control 非空
 ```
 
@@ -129,6 +131,7 @@ preflight → 计划自审 → 隔离准备 → 逐用例 plan→act→observe�
 [ ] 三态结论明确，`inconclusive` 有原因
 [ ] 每条用例有 id / layer / env / 结果 / 证据指针
 [ ] tests_executed > 0，跳过项逐条列原因
+[ ] 活栈 E2E 由 `cmd/e2e-runner` 判过：退出码 0 才算 pass；force-skip / 零执行 / 缺 token / commit 不一致不算
 [ ] 是否删/改过既有断言？（应为否）
 [ ] 是否新增 t.Skip / xfail / 条件 return？（应为否）
 [ ] 是否新增 mock 顶替真依赖？（应为否，或已申报）
