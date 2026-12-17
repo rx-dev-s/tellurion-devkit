@@ -83,6 +83,7 @@
 | `skills/docs-governance` | **长效文档治理**：权威分层、归档 / ADR 生命周期、处置表与 coding agent 上下文治理（含 `references/governance-playbook.md`） | 已落 |
 | `skills/clean-code-go` | **Go 代码清理**：gofmt/vet/staticcheck/deadcode/gocyclo/ineffassign + 测试基线，按风险×收益排序，一次只改一个坏味道、保持行为不变，收尾出可回滚报告 | 已落（原样引入，未在本仓实跑） |
 | `cmd/qa-ops` | **QA 写面白名单网关**：8 动词、命名空间/TTL/副本/镜像策略、审计 fail-closed（`ops.audit`）、失败回退、绑回环 | 已落，单测 18 条 + 4 条破坏验证通过（restart_pods 命令形状、rollout 超时、gitops_revert 分支/revert/PR、审计 fail-closed）；**未连真集群实跑**（部署与凭证在 QA 宿主，属 P2 后续） |
+| `cmd/e2e-runner` | **活栈 E2E 诚实性闸门**：`E2E_REQUIRE_STACK=1` 缺栈/缺 token 非零、零用例/全 skip FAIL、`E2E_FORCE_SKIP` 不得把 required stack 变 pass、服务端 commit/镜像 digest/revision 对齐 `base_sha` 否则非零 | 已落，21 条自测（含二进制退出码破坏验证）通过；**未连真栈实跑** |
 | `plans/v3/manifest.yaml` | 顺序 / 预算 / 阶段门 / 来源 sha256 / not_planned | 已落 |
 | `probes/` | V3A-03 / V3A-10 / V3A-14（表达层）三条缺口探针 | 已跑，F→P 成立 |
 | `tellurion:docs/test-plans/v3.yaml` | 系统级计划中枢（56 条用例，覆盖 G0–G11 全 12 阶段） | 已落并提交；身份由 `plans/v3/manifest.yaml` 的 `sources[].sha256` 绑定 |

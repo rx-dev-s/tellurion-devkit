@@ -67,7 +67,19 @@ curl -s localhost:<port>/readyz            # 三项 ok
 - 工程名独立，端口不与本地默认栈冲突；
 - 外部依赖（真实柜台、真实 token 源）**不接**，用 mock 通道；
 - 断言必须包含真实 HTTP 状态码 + 库内原值，不能只看 in-process；
-- 栈起不来 → `inconclusive`，**不许**用 in-process 结果顶替。
+- 栈起不来 → `inconclusive`，**不许**用 in-process 结果顶替；
+- **活栈 E2E 必须过机器闸门 `cmd/e2e-runner`**（不可只靠提示词）：
+
+```bash
+E2E_REQUIRE_STACK=1 E2E_EXPECT_COMMIT=<base_sha> E2E_BASE_URL=http://127.0.0.1:<port> \
+  E2E_SERVICE_TOKEN=<token> E2E_EXPECT_IMAGE_DIGEST=<sha256:...> \
+  go run ./cmd/e2e-runner --workdir <worktree> --test-cmd 'go test ./e2e/... -count=1 -json'
+```
+
+  退出码语义：`0=PASS`、`1=FAIL`、`2=INCONCLUSIVE`，只有 0 可写进报告为通过。
+  缺栈 / 缺 token / 零用例 / 全 skip / `E2E_FORCE_SKIP=1` 与 `E2E_REQUIRE_STACK=1` 同用 /
+  服务端 commit 或镜像 digest 与 `base_sha` 不一致 → 一律非零。
+  自测与破坏验证：`go test ./cmd/e2e-runner/ -count=1`。
 
 清理：
 

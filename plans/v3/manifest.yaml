@@ -8,8 +8,8 @@
 
 meta:
   manifest_id: v3
-  version: 0.3.1
-  last_verified: 2026-12-09
+  version: 0.4.0
+  last_verified: 2026-12-18
   entry_phrase: 按照这个计划执行测试
 
 run:
@@ -28,12 +28,35 @@ run:
 sources:
   - repo: tellurion
     path: docs/test-plans/v3.yaml
-    sha256: 25b1ada7d096cc23df7bd7dc070fb26c0fd5b66f8630ec6a4db2a1f538e665f0
+    sha256: 6a20dbd72694ad88ee3a1f01efe78aaf32d24c69ddf5fde724be93bb733d5471
     phases: [G0, G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11]
-    note: 系统级计划中枢；2026-12-09 补齐 G2/G6–G11（含两条新探针）后重新绑定
+    note: 系统级计划中枢；2026-12-18 补入 12 条设计漂移用例（G1/G3/G4/G5）后重新绑定
 
-# 计划尚未覆盖的阶段：报告记 not_planned，不得临时脑补判据
-not_planned: []
+# 计划尚未覆盖的用例 / 阶段：报告记 not_planned，不得临时脑补判据
+not_planned:
+  - id: TP-G0-03
+    reason: >-
+      依赖远端 GitHub Actions 六 job（core CI + agent CI）对 base_sha 的实时/历史结论；
+      隔离 worktree 内没有本地可复核 oracle，且 job 集由 workflow 决定，不属于
+      hermetic / temp-db / isolated-stack 任一可列环境。改为 GitHub 侧人工核对或另立远端 CI 探针。
+
+# 2026-12-18 设计计划（56 条）vs 可执行 v3.yaml（44 条 + v3-only TP-G11-04）逐条 triage 结果
+triage:
+  date: 2026-12-18
+  design_source: tellurion-docs:docs/design/v3-0-test-plan.md
+  added_to_plan:
+    - TP-G1-01
+    - TP-G1-03
+    - TP-G1-05
+    - TP-G3-03
+    - TP-G3-04
+    - TP-G3-06
+    - TP-G4-01
+    - TP-G4-02
+    - TP-G4-03
+    - TP-G4-04
+    - TP-G5-04
+    - TP-G5-05
 
 # 判据改动的三条机械约束（替代「跨仓托管」提供的隔离）
 constraints:
