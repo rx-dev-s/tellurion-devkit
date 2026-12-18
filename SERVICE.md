@@ -37,7 +37,7 @@ verified-by: 2026-12-18 复核 README / AGENTS / SERVICE / cmd（qa-ops、e2e-ru
 
 它是**唯一消费者是 agent session** 的资产仓：技能（怎么派工、怎么验收、怎么留证据）、编排清单（阶段顺序、预算、阶段门、来源哈希）与跨仓探针（把设计缺口写成会红的断言）。它不参与任何业务仓的 `go build`，不持有业务数据，也不被任何仓 require。
 
-**它拥有**：`skills/`（执行技能与 references）、`plans/<line>/manifest.yaml`（编排清单）、`probes/`（跨仓缺口探针）、`cmd/`（`qa-ops` 写面网关与 `e2e-runner` 活栈诚实性闸门）、`START-HERE.md`（一句话入口）。
+**它拥有**：`skills/`（执行技能与 references）、`plans/<line>/manifest.yaml`（编排清单）、`probes/`（跨仓缺口探针）、`cmd/`（`qa-ops` 写面网关、`e2e-runner` 活栈诚实性闸门、`fixture-loader` / `persona-token` / `db-observer` V3 E2E §10 测试接口）、`docs/v3-e2e-test-interfaces.md`、`START-HERE.md`（一句话入口）。
 **它不拥有**：业务判据本体（系统级用例住 `tellurion:docs/test-plans/v3.yaml`，单服务级计划将来才回各仓）、任何业务实现、契约、测试与执行产物。
 
 ## 2. 它不做什么
@@ -71,7 +71,7 @@ verified-by: 2026-12-18 复核 README / AGENTS / SERVICE / cmd（qa-ops、e2e-ru
 
 - **常驻进程**：无。
 - **存活/就绪语义**：无端口、无探针。
-- **执行入口**：`go test ./probes/`（目标仓由 `V3_TARGET_REPO` 指定）；`go run ./cmd/e2e-runner`（活栈 E2E 诚实性闸门，自测 `go test ./cmd/e2e-runner/`）；技能由 session 按 `START-HERE.md` 加载。
+- **执行入口**：`go test ./probes/`（目标仓由 `V3_TARGET_REPO` 指定）；`go run ./cmd/e2e-runner`（活栈 E2E 诚实性闸门，自测 `go test ./cmd/e2e-runner/`）；`go run ./cmd/fixture-loader|persona-token|db-observer`（V3 E2E §10 测试接口，见 `docs/v3-e2e-test-interfaces.md`）；技能由 session 按 `START-HERE.md` 加载。
 - **部署真相**：不适用——本仓不部署，无 Dockerfile / compose。
 - **端口**：不适用。
 
@@ -79,7 +79,7 @@ verified-by: 2026-12-18 复核 README / AGENTS / SERVICE / cmd（qa-ops、e2e-ru
 
 | 维度 | 归属 | 真相源 |
 |---|---|---|
-| DB schema | 无表、不连库、不迁移 | — |
+| DB schema | 不拥有表、不迁移；`fixture-loader` / `db-observer` 仅连**一次性隔离库**做测试装填与只读查询（拒绝共享 `tellurion-next`，写 `market.*` 不构成数据归属证据） | 业务仓 schema 迁移（`tellurion` / `tellurion-data` / `tellurion-orchestration` / `tellurion-agent`） |
 | 跨仓 DTO / 契约 | 只**消费** `tellurion-contracts` 的纯形状包；不定义任何跨仓形状 | contracts `docs/API.md` |
 | 对外 HTTP | 无 | — |
 

@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "scenario": "round-a-j2",
+  "scope": "v3e2e_rounda",
+  "anchor": "2026-12-17",
+  "market": {
+    "calendar": [
+      {"trade_date": "2026-12-21", "exchange": "SSE"}
+    ],
+    "calendar_range": {
+      "from": "2026-12-14",
+      "to": "2026-12-18",
+      "exchange": "SSE"
+    },
+    "stocks": [
+      {
+        "symbol": "600000.SH",
+        "name": "浦发银行",
+        "exchange": "SSE",
+        "industry": "银行",
+        "market_cap": 290000000000,
+        "list_date": "1999-11-10",
+        "status": "active"
+      },
+      {
+        "symbol": "000001.SZ",
+        "name": "平安银行",
+        "exchange": "SZSE",
+        "industry": "银行",
+        "list_date": "1991-04-03",
+        "delist_date": "2026-12-31",
+        "status": "delisted"
+      }
+    ],
+    "sector_map": [
+      {
+        "symbol": "600000.SH",
+        "sector_code": "BK0475",
+        "sector_name": "银行",
+        "visible_at": "2026-07-20T00:00:00+08:00"
+      }
+    ],
+    "daily_bars": [
+      {
+        "symbol": "600000.SH",
+        "trade_date": "2026-12-17",
+        "open": 10.0,
+        "high": 10.5,
+        "low": 9.8,
+        "close": 10.2,
+        "volume": 65743697,
+        "turnover": 670465709.4,
+        "trade_days": 110,
+        "visible_at": "2026-12-17T15:00:00+08:00"
+      },
+      {
+        "symbol": "000001.SZ",
+        "trade_date": "2026-12-17",
+        "open": 11.0,
+        "high": 11.5,
+        "low": 10.8,
+        "close": 11.2,
+        "volume": 1000000,
+        "turnover": 11200000,
+        "trade_days": 110
+      }
+    ],
+    "index_daily": [
+      {
+        "code": "000300.SH",
+        "trade_date": "2026-12-17",
+        "open": 4000,
+        "high": 4050,
+        "low": 3980,
+        "close": 4020,
+        "pre_close": 3990,
+        "change": 30,
+        "pct_chg": 0.75,
+        "volume": 123456,
+        "turnover": 123456789,
+        "source": "v3e2e-fixture",
+        "as_of": "2026-12-17T15:00:00+08:00"
+      }
+    ]
+  },
+  "accounts": [
+    {
+      "paper_id": "v3e2e_rounda_paper",
+      "account_id": "v3e2e_rounda_acct",
+      "equity": 100000000,
+      "positions": {"600000.SH": 350000},
+      "last_day": "2026-12-17",
+      "updated_at": "2026-12-17T15:00:00+08:00"
+    }
+  ],
+  "turnover_budget_days": [
+    {
+      "account_id": "v3e2e_rounda_acct",
+      "trade_date": "2026-12-17",
+      "equity": 100000000,
+      "daily_fraction": 0.2,
+      "opened_by": "fixture-loader"
+    }
+  ],
+  "rebalance_decisions": [
+    {
+      "decision_id": "0123456789abcdef0123456789abcdef",
+      "run_id": "v3e2e_rounda_run_decision",
+      "definition_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "policy_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "dataset_snapshot_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "info_set_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+      "factor_set_hash": "4444444444444444444444444444444444444444444444444444444444444444",
+      "as_of": "2026-12-17T07:00:00Z",
+      "from_portfolio_hash": "5555555555555555555555555555555555555555555555555555555555555555",
+      "target_portfolio_hash": "6666666666666666666666666666666666666666666666666666666666666666",
+      "content_hash": "7777777777777777777777777777777777777777777777777777777777777777",
+      "orders": [
+        {"symbol": "600000.SH", "side": "buy", "delta_weight": 0.1, "to_weight": 0.1}
+      ],
+      "reasons": [
+        {"symbol": "600000.SH", "reason": "open"}
+      ],
+      "rejected": [],
+      "est_cost": 0.001,
+      "est_turnover": 0.1,
+      "client_order_id": "v3e2e_rounda_order_001",
+      "hypothesis": "fixture rebalance decision"
+    }
+  ],
+  "wfa_reports": [
+    {
+      "wf_id": "v3e2e_rounda_wf",
+      "request_json": {"strategy": "momentum"},
+      "window_config": {"train_days": 60, "test_days": 20},
+      "status": "completed",
+      "total": 2,
+      "completed": 2,
+      "invalid": 0,
+      "failed_windows": 0,
+      "summary_json": {
+        "leakage_control": {"oos_status": "locked", "oos_valid": true},
+        "windows": [{"train_end": "2026-09-30", "test_start": "2026-10-01"}]
+      },
+      "created_at": "2026-12-17T07:00:00Z",
+      "completed_at": "2026-12-17T08:00:00Z"
+    }
+  ],
+  "wfa_parents": [
+    {
+      "parent_job_id": "v3e2e_rounda_wfa_parent",
+      "kind": "walkforward",
+      "plan_canonical": "{\"kind\":\"walkforward\",\"train_days\":60,\"test_days\":20}",
+      "status": "completed",
+      "total": 2,
+      "completed": 2,
+      "invalid": 0,
+      "failed": 0,
+      "test_window_lock": {"locked": true, "train_end": "2026-09-30", "test_start": "2026-10-01"},
+      "oos_status": "locked",
+      "oos_valid": true,
+      "report_ref": "fixture://wfa/v3e2e_rounda_wf",
+      "report_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+      "created_at": "2026-12-17T07:00:00Z",
+      "completed_at": "2026-12-17T08:00:00Z"
+    }
+  ],
+  "promotion_transitions": [
+    {
+      "definition_hash": "9999999999999999999999999999999999999999999999999999999999999999",
+      "from_stage": "draft",
+      "to_stage": "research_ready",
+      "actor": "e2e_reviewer",
+      "reason": "fixture promotion",
+      "decided_at": "2026-12-17T07:00:00Z"
+    }
+  ],
+  "promotion_reviews": [
+    {
+      "chain": "investment",
+      "definition_hash": "9999999999999999999999999999999999999999999999999999999999999999",
+      "evidence_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "reviewer": "e2e_reviewer",
+      "role": "reviewer",
+      "decision": "approved",
+      "reason": "fixture review",
+      "report_ref": "fixture://review/1",
+      "report_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decided_at": "2026-12-17T07:00:00Z"
+    }
+  ],
+  "tri_state": {
+    "absent": [
+      {"run_id": "v3e2e_rounda_absent_run"}
+    ],
+    "not_evaluated": [
+      {"run_id": "v3e2e_rounda_not_evaluated_run"}
+    ],
+    "unavailable": [
+      {
+        "run_id": "v3e2e_rounda_unavailable_run",
+        "kind": "shadow_comparison",
+        "payload_json": {"fixture_state": "unavailable"}
+      }
+    ]
+  }
+}

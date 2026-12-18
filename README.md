@@ -58,7 +58,12 @@ tellurion-devkit/
 │           └── checklist.md                  # 开工前 / 每次提交 / 收尾验收清单
 ├── cmd/
 │   ├── e2e-runner/                     # 活栈 E2E 诚实性闸门（三态退出码 + 自测/破坏验证）
-│   └── qa-ops/                         # QA 写面白名单网关（策略 + 审计 fail-closed + 回退）
+│   ├── qa-ops/                         # QA 写面白名单网关（策略 + 审计 fail-closed + 回退）
+│   ├── fixture-loader/                 # V3 E2E §10 夹具装填（隔离库、apply/cleanup/dry-run）
+│   ├── persona-token/                  # V3 E2E §10 角色 JWT 签发（0600 文件、agent 断言）
+│   └── db-observer/                    # V3 E2E §10 只读白名单查询（JSON + 行数）
+├── docs/
+│   └── v3-e2e-test-interfaces.md       # 上述三个工具的用法/schema/退出码/环境变量/命令串
 └── plans/
     └── v3/
         └── manifest.yaml         # 编排清单（顺序/预算/阶段门/来源与 sha256）
@@ -125,6 +130,19 @@ go test ./cmd/e2e-runner/ -count=1   # 自测 + 破坏验证（缺栈/缺 token/
 一律 FAIL；`E2E_FORCE_SKIP` 不得把 required stack 变成 pass；服务端 build commit / 镜像
 digest / revision 与 `base_sha` 不一致即非零。
 
+**V3 E2E §10 测试接口一期（`cmd/fixture-loader` / `cmd/persona-token` / `cmd/db-observer`）**
+
+```bash
+# 只接受一次性隔离库（env_* / tellurion_test_* / tellurion_e2e_*，拒绝共享 tellurion-next）
+go run ./cmd/fixture-loader apply --file cmd/fixture-loader/testdata/round-a.json --dsn "$FIXTURE_DATABASE_DSN"
+go run ./cmd/persona-token --realm core --role viewer --subject e2e_viewer --out-dir /tmp/v3tokens
+go run ./cmd/db-observer --template reference_runs --run-id <run_id>
+```
+
+完整 schema、退出码、环境变量与「fixture apply → 发请求 → db-observer 断言」可复制命令串见
+[docs/v3-e2e-test-interfaces.md](docs/v3-e2e-test-interfaces.md)。写 `market.*` 仅作测试装填，
+不构成数据归属证据；沙箱无隔离栈时**未实跑真库**（单测覆盖 + 负控已落）。
+
 ## 与设计文档的关系
 
 - 计划来源：[`tellurion-docs:docs/design/v3-0-test-plan.md`](../tellurion-docs/docs/design/v3-0-test-plan.md)
@@ -142,6 +160,9 @@ digest / revision 与 `base_sha` 不一致即非零。
 | `skills/clean-code-go` | 已落：v2 包（`SKILL.md` + 4 份 references），未在本仓实跑 |
 | `cmd/qa-ops` | 已落：8 动词白名单写网关 + 策略校验 + 审计 fail-closed + 失败回退；单测 18 条 + 4 条破坏验证通过，**未连真集群实跑** |
 | `cmd/e2e-runner` | 已落：活栈 E2E 诚实性闸门 + 21 条自测/破坏验证（缺栈 / 缺 token / 零用例 / 全 skip / force-skip / commit·digest 不一致均非零）；**未连真栈实跑** |
+| `cmd/fixture-loader` | 已落：声明式 JSON 场景（market/账户持仓/RebalanceDecision/WFA/晋级/三态）+ apply/cleanup/dry-run + 隔离库硬校验；单测含拒绝共享 `tellurion-next` 负控；**未连隔离栈实跑** |
+| `cmd/persona-token` | 已落：core/orchestration 角色 JWT + claims 摘要 + 0600 文件 + agent 禁 admin/reviewer/approver 断言；**未连真栈实跑** |
+| `cmd/db-observer` | 已落：只读白名单模板（reference_runs/run_provenance/explore_runs/research_attempts 等）+ SELECT-only 守卫 + 隔离库硬校验；单测含拒绝非隔离目标负控；**未连隔离栈实跑** |
 | 判据迁入功能仓 | 已落并提交 `tellurion:docs/test-plans/v3.yaml`（56 条用例 / G0–G11）；manifest 绑定 sha256 |
 | 首轮执行（hermetic 腿，G0/G1/G3/G5 全量） | 未开始 |
 | `temp-db` / `isolated-stack` 腿 | 未开始 |
