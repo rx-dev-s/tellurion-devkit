@@ -15,9 +15,15 @@
 隧道（按需开，不要常驻开一堆）：
 
 ```bash
-ssh -N -L 3000:127.0.0.1:3000 ruoxi@192.168.0.102   # Grafana
-ssh -N -L 8080:127.0.0.1:8080 ruoxi@192.168.0.102   # ArgoCD（若走 loopback HTTP）
-ssh -N -L 6443:127.0.0.1:6443 ruoxi@192.168.0.102   # K8s API（若不落地本地 ssh config）
+# Grafana（2026-12-31 实测修正：宿主 127.0.0.1:3000 无监听！Grafana 是 K3s ClusterIP kps-grafana:80，
+# 经 Traefik LoadBalancer 80/443（NodePort 30810/30372，iptables DNAT）暴露。下面隧道实测可返回 200，
+# 但请求 Host 必须是 grafana.192.168.0.102.nip.io——可先验证：
+#   curl -H 'Host: grafana.192.168.0.102.nip.io' http://127.0.0.1:3000/login   → 200
+# 直连入口域名更省事（免隧道、天然带对 Host）：http://grafana.192.168.0.102.nip.io ）
+ssh -N -L 3000:127.0.0.1:80 ruoxi@192.168.0.102     # Grafana：隧道到宿主 127.0.0.1:80（不是 3000）
+# ArgoCD：若走 loopback HTTP，先 ssh 到宿主用 ss -ltn / kubectl get svc -A 确认真实端口再填，勿照抄 8080：
+ssh -N -L 8080:127.0.0.1:8080 ruoxi@192.168.0.102   # ArgoCD（仅在宿主 8080 确有监听或经受控转发时有效）
+ssh -N -L 6443:127.0.0.1:6443 ruoxi@192.168.0.102   # K8s API（2026-12-31 实测宿主 6443 有 LISTEN；证书 SAN 匹配需自验）
 ```
 
 **任何 MCP 都不得监听 `0.0.0.0`。** ArgoCD MCP 尤其：CVE-2026-82456 —— HTTP 传输绑全网卡且不校验调用方，
@@ -25,19 +31,26 @@ ssh -N -L 6443:127.0.0.1:6443 ruoxi@192.168.0.102   # K8s API（若不落地本�
 
 ## 1. Grafana MCP（指标 / 日志 / 告警 / 仪表盘）
 
-**状态：暂不可用** —— 观测栈尚未部署（两个 infra 仓都没有 Prometheus / Grafana / Loki / Tempo）。
-栈落地前这一节只是接线预告。
+**状态：集群侧观测栈已在 K3s 运行，会话侧需接 MCP 并自检后才算可用（2026-12-31 更新）** ——
+Grafana / Prometheus / Loki / Tempo / Alertmanager 均已在 K3s `observability` namespace 运行（ArgoCD Applications 全部 Synced/Healthy）。
+**「集群栈在跑」≠「当前会话已接好 Grafana MCP」**：必须 `mcp-grafana` 等 MCP 工具真实出现在会话工具列表并通过 §6 自检，才能写「可用」；
+若会话工具列表里没有 Grafana/K8s/ArgoCD MCP，就如实记**未接线**，临时用 QA 宿主远端只读 `kubectl get` / Loki 查询 API 替代（kubeconfig 不离开 QA 宿主）。
+
+Grafana 可达性（2026-12-31 在 QA 宿主实测）：`curl http://grafana.192.168.0.102.nip.io/login` → HTTP 200；
+`curl -H 'Host: grafana.192.168.0.102.nip.io' http://127.0.0.1/login` → HTTP 200；宿主 `127.0.0.1:3000` 无监听。
+入口是 **HTTP 明文**：携带 token 的请求在不信任网络中优先走 §0 SSH 隧道（带对 `Host` 头），勿裸发到公网。
 
 ```toml
-# 期望形态（栈落地后启用）
+# 形态（栈已就绪；配好后须过 §6 自检）。若走 §0 隧道，把 GRAFANA_URL 改为 "http://127.0.0.1:3000" 并确认带 Host 头
 [grafana]
 command = "mcp-grafana"
 transport = "stdio"
-env = { GRAFANA_URL = "http://127.0.0.1:3000", GRAFANA_API_KEY = "<service-account-token: Viewer>" }
+env = { GRAFANA_URL = "http://grafana.192.168.0.102.nip.io", GRAFANA_API_KEY = "<service-account-token: Viewer>" }
 ```
 
 - 凭证用 **Grafana service account token，角色 `Viewer`**；不要用 admin 的。
 - token 只写进会话本地的 MCP 配置文件（不入仓、不进证据目录）。
+- 若走隧道但 `mcp-grafana` 发出的请求 `Host` 是 `127.0.0.1:3000` 导致 404（Traefik 按 Host 路由），改用入口域名 `GRAFANA_URL` 或本机 `hosts` 映射 `127.0.0.1 grafana.192.168.0.102.nip.io` + 隧道。
 - 采样 / 保留：指标与日志 7 天；trace 10–20%，错误与慢请求由 tail sampling 保留（ADR-054 D5）。
 
 ## 2. Kubernetes MCP（Pod / 事件 / 日志 / 只读资源）
@@ -88,6 +101,7 @@ env = { ARGOCD_BASE_URL = "https://127.0.0.1:8080", ARGOCD_API_TOKEN = "<read-on
 ## 6. 上线自检（每个 MCP 接完跑一遍）
 
 ```text
+[ ] MCP 工具真实出现在当前会话的工具列表里，且完成过一次真实调用（只装了配置文件不算）
 [ ] MCP 进程监听地址是 127.0.0.1（或 stdio），不是 0.0.0.0           # netstat / ss 可见
 [ ] 凭证角色是只读（Grafana Viewer / K8s view / ArgoCD readonly）
 [ ] 一次读调用返回真实数据（不是空数组冒充成功）

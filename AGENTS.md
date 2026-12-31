@@ -79,10 +79,10 @@
 | `skills/v3-test-orchestrator` | 阶段编排：派工、验收、总报告 | 已落，未实跑 |
 | `skills/v3-test-plan-runner` | 单阶段执行，出三态结论与证据 | 骨架完成，未实跑 |
 | `skills/v3-workflow-e2e-conformance` | **活栈黑盒工作流 E2E**：浏览器 + 带 token HTTP，判「符合/部分/缺失/不可判」，产出相符性矩阵 + ODR | 已落，已实跑（一次 QA 全链路，产出 ODR-079） |
-| `skills/qa-env-map` | **QA 环境读图 + 只读 MCP 接线**：四层归属、不变量、禁止项、四个只读 MCP 与 SSH 隧道 | 已落（ADR-054；观测栈未部署，Grafana 面待栈落地） |
+| `skills/qa-env-map` | **QA 环境读图 + 只读 MCP 接线**：四层归属、不变量、禁止项、四个只读 MCP 与 SSH 隧道 | 已落（ADR-054；2026-12-31 实况修订：观测栈已在 K3s `observability` 运行且健康，会话侧 MCP 仍需按手册接线并过自检；`qa-ops` 已在宿主 `127.0.0.1:8199` 运行但为 nohup 裸进程、无 systemd 托管） |
 | `skills/docs-governance` | **长效文档治理**：权威分层、归档 / ADR 生命周期、处置表与 coding agent 上下文治理（含 `references/governance-playbook.md`） | 已落 |
 | `skills/clean-code-go` | **Go 代码清理**：gofmt/vet/staticcheck/deadcode/gocyclo/ineffassign + 测试基线，按风险×收益排序，一次只改一个坏味道、保持行为不变，收尾出可回滚报告 | 已落（原样引入，未在本仓实跑） |
-| `cmd/qa-ops` | **QA 写面白名单网关**：8 动词、命名空间/TTL/副本/镜像策略、审计 fail-closed（`ops.audit`）、失败回退、绑回环 | 已落，单测 18 条 + 4 条破坏验证通过（restart_pods 命令形状、rollout 超时、gitops_revert 分支/revert/PR、审计 fail-closed）；**未连真集群实跑**（部署与凭证在 QA 宿主，属 P2 后续） |
+| `cmd/qa-ops` | **QA 写面白名单网关**：8 动词、命名空间/TTL/副本/镜像策略、审计 fail-closed（`ops.audit`）、失败回退、绑回环 | 已落，单测 18 条 + 4 条破坏验证通过（restart_pods 命令形状、rollout 超时、gitops_revert 分支/revert/PR、审计 fail-closed）；2026-12-31 查生产 ops.audit 已见部分动词真集群实跑 ok 记录（未逐项重跑，详见 `skills/qa-env-map/references/qa-ops-gateway.md` §7）；silence_alert 当前未配 Alertmanager URL 不可用 |
 | `cmd/e2e-runner` | **活栈 E2E 诚实性闸门**：`E2E_REQUIRE_STACK=1` 缺栈/缺 token 非零、零用例/全 skip FAIL、`E2E_FORCE_SKIP` 不得把 required stack 变 pass、服务端 commit/镜像 digest/revision 对齐 `base_sha` 否则非零 | 已落，21 条自测（含二进制退出码破坏验证）通过；**未连真栈实跑** |
 | `cmd/fixture-loader` | **V3 E2E §10 夹具装填**：声明式 JSON 场景 → market/账户持仓/RebalanceDecision/WFA/晋级/三态；apply/cleanup/dry-run + 每表实际行数 + 隔离库硬校验 | 已落，单测通过（含拒绝共享 `tellurion-next` 负控）；**未连隔离栈实跑** |
 | `cmd/persona-token` | **V3 E2E §10 角色 JWT**：core viewer/trader/admin/service、orchestration reviewer/approver/human_reviewer；密钥只读环境；claims 摘要 + 0600 token 文件；agent 禁 admin/reviewer/approver | 已落，单测通过；**未连真栈实跑** |
